@@ -22,10 +22,21 @@ def list_games(
     if genre is not None:
         conditions.append("genre = %s")
         params.append(genre)
-    # TODO 03: Добавьте условие для max_price.
-    where = " WHERE " + " AND ".join(conditions) if conditions else ""
-    # TODO 03: Добавьте сортировку price_asc с id для одинаковых цен.
-    order_by = "id"
+
+    if max_price is not None:
+        conditions.append("price_rub <= %s")
+        params.append(max_price)
+
+    where = ""
+    
+    if conditions:
+        where = " WHERE " + " AND ".join(conditions)
+
+    if sort == "price_asc":
+        order_by = "price_rub ASC, id"
+    else:
+        order_by = "id"
+
     return db.execute(
         f"SELECT * FROM games{where} ORDER BY {order_by}", params
     ).fetchall()

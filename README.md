@@ -9,8 +9,8 @@
 ```bash
 mkdir -p ~/projects
 cd ~/projects
-git clone https://github.com/Nihaochingiz/fastapi-shop-school.git
-cd fastapi-shop-school
+git clone https://github.com/Nihaochingiz/fastapi-shop-school-solutions.git
+cd fastapi-shop-school-solutions
 docker compose up --build -d
 docker compose ps
 ```

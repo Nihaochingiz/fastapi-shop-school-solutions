@@ -11,9 +11,6 @@ router = APIRouter(prefix="/api/orders", tags=["orders"])
 
 @router.post("", status_code=201, response_model=OrderResult)
 def create_order(order: OrderInput, db: Annotated[Connection, Depends(get_db)]):
-    if order.quantity <= 0:
-        raise HTTPException(400, "Количество должно быть положительным")
-
     with db.transaction():
         game = db.execute(
             "SELECT price_rub, stock FROM games WHERE id = %s FOR UPDATE",

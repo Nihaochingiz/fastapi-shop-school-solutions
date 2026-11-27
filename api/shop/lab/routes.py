@@ -23,13 +23,17 @@ bearer = HTTPBearer(auto_error=False)
 @router.get("/info")
 def info():
     # TODO 01: Добавьте сервер в описание.
-    return {"client": "React", "api": "HTTP/JSON"}
+    return {
+        "client": "React", 
+        "api": "HTTP/JSON",
+        "server":"FastAPI",}
 
 
 # TODO 02: Зарегистрируйте ping как GET /ping.
+@router.get("/ping")
 def ping():
     # TODO 02: Верните {"status": "ok"}.
-    return {"message": "pong"}
+    return {"status": "ok"}
 
 
 @router.get("/headers")
