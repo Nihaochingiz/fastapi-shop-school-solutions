@@ -6,7 +6,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-
+from sqlalchemy import text
 from .database import get_session
 from .models import LabDisk, LabUser
 from .repositories import count_disks, find_user, get_disk
@@ -26,7 +26,8 @@ def info():
     return {
         "client": "React", 
         "api": "HTTP/JSON",
-        "server":"FastAPI",}
+        "server":"FastAPI"
+        }
 
 
 # TODO 02: Зарегистрируйте ping как GET /ping.
@@ -39,13 +40,18 @@ def ping():
 @router.get("/headers")
 def headers(response: Response):
     # TODO 05: Установите заголовок Cache-Control: no-store.
-    return {"revision": 1}
+    response.headers["Cache-Control"] = "no-store"
+    return {
+        "revision": 1
+        }
 
 
 @router.get("/db")
 def database(session: Db):
     # TODO 07: Добавьте имя текущей базы, полученное запросом к PostgreSQL.
-    return {"version": session.scalar(text("SHOW server_version"))}
+    version = session.scalar(text("SHOW server_version"))
+    database = session.scalar(text("SELECT current_database()"))
+    return {"version": version, "database": database}
 
 
 @router.get("/disks/count")

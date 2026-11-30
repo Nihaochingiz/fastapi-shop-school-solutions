@@ -1,6 +1,6 @@
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException
 from psycopg import Connection
 
 from .db import get_db
@@ -42,8 +42,10 @@ def list_games(
     ).fetchall()
 
 
-@router.get("/{game_id}", response_model=Game | None)
+@router.get("/{game_id}", response_model=Game)
 def get_game(game_id: int, db: Database):
     game = db.execute("SELECT * FROM games WHERE id = %s", (game_id,)).fetchone()
     # TODO 06: Если игра отсутствует, верните HTTP 404 с detail="Игра не найдена".
+    if game is None:
+        raise HTTPException(status_code=404, detail="Игра не найдена")
     return game
