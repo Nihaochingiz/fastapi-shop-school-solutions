@@ -10,7 +10,7 @@ ALGORITHM = "HS256"
 
 def hash_password(password: str, rounds: int = 12) -> str:
     # TODO 15: Передайте запрошенное число раундов, сохранив безопасное значение по умолчанию.
-    salt = bcrypt.gensalt(rounds=12)
+    salt = bcrypt.gensalt(rounds)
     return bcrypt.hashpw(password.encode("utf-8"), salt).decode("ascii")
 
 
@@ -25,7 +25,7 @@ DUMMY_HASH = hash_password("unused dummy password")
 def issue_token(user_id: int, settings: Settings, now: datetime | None = None) -> str:
     issued = now if now is not None else datetime.now(timezone.utc)
     # TODO 17: Возьмите срок в минутах из settings.
-    expires = issued + timedelta(minutes=15)
+    expires = issued + timedelta(minutes=settings.token_minutes)
     claims = {"sub": str(user_id), "iat": issued, "exp": expires}
     return jwt.encode(claims, settings.jwt_secret.get_secret_value(), algorithm=ALGORITHM)
 

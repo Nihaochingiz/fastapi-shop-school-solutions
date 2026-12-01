@@ -37,6 +37,6 @@ def health():
     return {"status": "ok"}
 
 # TODO 12: Перенесите регистрацию этого маршрута в APIRouter лаборатории.
-@app.get("/api/lab/about")
-def lab_about():
-    return {"module": "shop.main"}
+# @app.get("/api/lab/about")
+# def lab_about():
+#     return {"module": "shop.main"}

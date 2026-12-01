@@ -7,8 +7,11 @@ down_revision = "0001"
 
 
 def upgrade():
-    # TODO 11: Создайте ix_lab_disks_title на lab_disks.title.
-    pass
+    op.create_index(
+        "ix_lab_disks_title",
+        "lab_disks",
+        ["title"],
+    )
 
 
 def downgrade():

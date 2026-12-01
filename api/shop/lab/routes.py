@@ -1,7 +1,7 @@
 from typing import Annotated
 
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,FastAPI
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
@@ -15,10 +15,12 @@ from .security import DUMMY_HASH, hash_password, issue_token, read_subject, veri
 from .services import DiskMissing, quote_order
 from .settings import Settings
 
+from .about import router as about_router
+
 router = APIRouter(prefix="/api/lab", tags=["Учебная лаборатория"])
 Db = Annotated[Session, Depends(get_session)]
 bearer = HTTPBearer(auto_error=False)
-
+app = FastAPI()
 
 @router.get("/info")
 def info():
@@ -60,9 +62,10 @@ def inventory_count(session: Db):
 
 
 @router.get("/session")
-def session_status():
+def session_status(session: Db):
     # TODO 09: Получите сессию через Depends и проверьте SELECT 1.
-    return {"ready": False}
+    ready = 1 == session.scalar(text("SELECT 1"))
+    return {"ready": ready}
 
 
 @router.post("/disks", status_code=201, response_model=DiskOutput)
@@ -94,7 +97,14 @@ def read_disk(disk_id: int, session: Db):
 @router.put("/disks/{disk_id}", response_model=DiskOutput)
 def replace_disk(disk_id: int, data: DiskInput, session: Db):
     # TODO 10: Найдите диск, обновите его поля, сохраните и верните.
-    raise HTTPException(501, "Обновление ещё не реализовано")
+    disk = session.get(LabDisk, disk_id)         
+    if disk is None:                              
+        raise HTTPException(404, "Диск не найден")
+    for key, value in data.model_dump().items():  
+        setattr(disk, key, value)
+    session.commit()
+    session.refresh(disk)
+    return disk
 
 
 @router.delete("/disks/{disk_id}", status_code=204)
@@ -121,7 +131,7 @@ ShopSettings = Annotated[Settings, Depends(get_settings)]
 @router.get("/settings")
 def public_settings(settings: ShopSettings):
     # TODO 14: Используйте поле settings.shop_label.
-    return {"shop_label": "Дисковая"}
+    return {"shop_label": settings.shop_label}
 
 
 @router.post("/register", status_code=201, response_model=UserOutput)
@@ -133,7 +143,7 @@ def register(data: Credentials, session: Db):
     except IntegrityError as error:
         session.rollback()
         # TODO 16: Верните статус конфликта при повторной регистрации.
-        raise HTTPException(422, "Имя пользователя занято") from error
+        raise HTTPException(409, "Имя пользователя занято") from error
     session.refresh(user)
     return user
 
@@ -149,7 +159,10 @@ def login(data: Credentials, session: Db, settings: ShopSettings):
 
 def auth_error() -> HTTPException:
     # TODO 18: Добавьте WWW-Authenticate: Bearer.
-    return HTTPException(401, "Нужен действительный токен")
+    return HTTPException(401, 
+                         "Нужен действительный токен",
+                        headers={"WWW-Authenticate": "Bearer"},
+                    )
 
 
 def current_user(
@@ -170,9 +183,11 @@ def current_user(
 
 
 @router.get("/me", response_model=UserOutput)
-def me():
+def me(user:Annotated[LabUser, Depends(current_user)]):
     # TODO 18: Подключите current_user через Depends и верните публичный профиль.
-    raise HTTPException(503, "Профиль появится после настройки авторизации")
+    return user
 
 
 # TODO 12: Подключите APIRouter из shop.lab.about с помощью include_router().
+router.include_router(about_router)
+

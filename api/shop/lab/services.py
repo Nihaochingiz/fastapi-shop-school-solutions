@@ -12,4 +12,6 @@ def quote_order(session: Session, disk_id: int, quantity: int) -> int:
     if disk is None:
         raise DiskMissing
     # TODO 13: Рассчитайте сумму за quantity экземпляров.
-    return disk.price_rub
+    price = disk.price_rub
+    total_cost = price * quantity
+    return total_cost
