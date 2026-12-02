@@ -10,5 +10,13 @@ export async function request(path, options, fetcher = fetch) {
 
 export async function placeOrder(order, fetcher = fetch) {
   // TODO 26: Отправьте order как JSON на /api/orders через request().
-  throw new Error('Отправка заказа появится после урока 26.');
+  return request(
+    '/api/orders',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(order),
+    },
+    fetcher,
+  );
 }

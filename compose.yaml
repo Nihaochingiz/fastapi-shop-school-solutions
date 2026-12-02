@@ -12,9 +12,12 @@ services:
       interval: 2s
       timeout: 3s
       retries: 20
+
   api:
     build: ./api
     # TODO 22: Добавьте метку учебного контейнера.
+    labels:
+      org.disc-school.component: fastapi
     environment:
       DATABASE_URL: postgresql://disc:disc_dev@db:5432/disc_school
       SHOP_LABEL: ${SHOP_LABEL:-Дисковая}
@@ -33,6 +36,7 @@ services:
       interval: 3s
       timeout: 4s
       retries: 15
+
   web:
     build: ./web
     environment:
@@ -46,6 +50,19 @@ services:
       api:
         condition: service_healthy
     # TODO 24: Добавьте проверку web через прокси /api/health.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >
+          fetch('http://127.0.0.1:5173/api/health')
+          .then(r => { if (!r.ok) process.exit(1); })
+          .catch(() => process.exit(1));
+      interval: 3s
+      timeout: 4s
+      retries: 15
+
 volumes:
   disc_data:
   web_modules:
