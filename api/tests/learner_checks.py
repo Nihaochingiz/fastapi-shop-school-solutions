@@ -23,6 +23,6 @@ def transactional_session(connection: Connection) -> Iterator[Session]:
 # TODO 21: Добавьте неверные значения для title и stock.
 INVALID_DISKS = [
     ({"title": "Gran Turismo 4", "price_rub": 0, "stock": 1}, "price_rub"),
-    ({"title": "", "price_rub": 0, "stock": 5}, "title"),
-    ({"title": "Gran Turismo 5", "price_rub": 0, "stock": -2}, "stock"),
+    ({"title": "", "price_rub": 990, "stock": 5}, "title"),
+    ({"title": "Gran Turismo 5", "price_rub": 990, "stock": -2}, "stock"),
 ]

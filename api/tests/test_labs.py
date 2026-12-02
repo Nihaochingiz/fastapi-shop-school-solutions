@@ -204,7 +204,7 @@ def test_lesson_20_inner_commit_and_rollback_leave_outer_transaction(database, c
 def test_lesson_21_invalid_values_return_422_with_field(client, payload, field):
     response = client.post("/api/lab/disks", json=payload)
     assert response.status_code == 422
-    assert ["body", field] in [error["loc"] for error in response.json()["detail"]]
+    assert [error["loc"] for error in response.json()["detail"]] == [["body", field]]
     assert client.get("/api/lab/disks").json() == []
 
 
